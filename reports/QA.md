@@ -11,6 +11,38 @@
 - 실제 응답 품질: 커밋 제목 `학습 문서에 실습 메모 추가: AI 생성 커밋 메시지 검토 필요`(35자). 사용자는 본문이 `docs/learning/02-python-ai-api.md`의 실습 메모 추가를 정확히 설명했다고 확인했다. PR 제목 `docs(learning): AI 생성 커밋 메시지 검토 안내 추가`(37자). 사용자는 Why에 목적, What에 실제 파일·문구, How to Test에 실행 권장 명령이 있음을 확인했다. 제공되지 않은 본문 문장은 재구성하지 않았다.
 - 모의 API: JSON 요청·응답과 CLI 통합 흐름 검증. 정상 `commit`/`pr` 실행마다 1회 요청, 변경 없음·키 없음은 0회. 자체 저장소의 미커밋 README·프롬프트·학습자료 변경으로 만든 문맥을 모의 API에 보냈고 `commit`/`pr` 형식을 각각 1회 확인했다. 이것은 실제 AI 품질 검증이 아니다. 모의 커밋 제목 `학습자료와 한국어 초안 지시 추가`를 문서 커밋에 활용했다.
 
+## 2026-11-25 교육장 Mac 실습 결과 (Owner 실제 실행)
+
+추가 기록일: 2026-12-03. 출처는 Owner가 남긴 원문 기록 두 개다: [lab-v0.3-owner-2026-11-25.txt](https://github.com/hyun02063185-AX-beginner/codyssey-mission-tech-glossary/blob/9620db0417f175d78ea6523942c077ac3aeb525d/content/mission-stories/main-m06/assets/evidence/lab-v0.3-owner-2026-11-25.txt), [lab-v0.3-r1-owner-2026-11-25.txt](https://github.com/hyun02063185-AX-beginner/codyssey-mission-tech-glossary/blob/9620db0417f175d78ea6523942c077ac3aeb525d/content/mission-stories/main-m06/assets/evidence/lab-v0.3-r1-owner-2026-11-25.txt) (용어사전 저장소 `9620db0` 고정). 이 절의 결과는 Owner의 실제 실행이며, 이 보고서를 갱신하면서 실제 API를 다시 호출하지 않았다.
+
+- 환경: macOS 교육장 공용 PC, 관리자 권한(sudo) 없음, **Python 3.9.6**. API `https://copa.codyssey.kr/v1/chat/completions`, 모델 `gpt-5-mini`, 키는 `CODYSSEY_API_KEY` 환경변수.
+- 대상: 이 저장소를 새로 clone한 연습 사본. `README.md` 끝에 빈 줄과 `실습 메모: AI가 작성한 초안은 사람이 검토한다.`를 추가. 커밋·PR·push 없음. clone한 커밋 SHA는 기록되지 않았다(문맥 길이 535자가 `be21c49` 재현과 일치해 `be21c49`로 판단, 확정 아님).
+
+| 확인 | 결과 | 판정 |
+|---|---|---|
+| 변경 없음 (`python3 main.py commit`) | `변경 사항이 없습니다.`, `AI API 요청 횟수: 0`, 종료 0 | 실제 통과 |
+| `git add` 전후 | status ` M README.md` → `M  README.md`, 변경이 `git diff`에서 `git diff --cached`로 이동 | 실제 관찰 |
+| 전송 문맥 | Branch `main`, Status ` M README.md` 등 여섯 칸, 길이 535자 | 실제 관찰 |
+| 첫 키로 `commit` | `오류: AI API 응답 오류 (HTTP 400).`, `AI API 요청 횟수: 1`. 직접 요청·curl 최소 요청도 HTML 오류 페이지(HTTP 400) | 실제 오류 경로 확인. **원인 미확인** |
+| 키 재입력 후 최소 연결 요청 | HTTP 200, `chat.completion`, `gpt-5-mini`, usage 8·101·109 (커밋·PR 요청이 아닌 연결 확인용) | 실제 성공 |
+| `python3 main.py commit` | 제목 `README에 실습 메모 문장 추가`, 본문 1문단, 요청 1회 | 실제 성공 |
+| `python3 main.py pr` | 제목 `README에 'AI 초안은 사람이 검토' 실습 메모 추가`, Why·What 각 불릿 1개, How to Test는 `실행 권장: python -m unittest discover -s tests`로 교체됨, 요청 1회 | 실제 성공 |
+| stdout·stderr 분리 (`> stdout 2> stderr`, 별도 1회 호출) | 초안은 stdout, `AI API 요청 횟수: 1`은 stderr | 실제 통과. **종료 코드는 기록 없음(미확인)** |
+
+이 실습에서 새로 확인된 점과 남은 점:
+
+- README는 Python 3.10 이상을 안내하지만 **3.9.6에서도 commit·pr이 정상 동작**했다. 2026-12-03 같은 3.9.6 환경에서 자동 테스트 14개도 통과했다. Python 3.10 자체의 실행 기록은 여전히 없다.
+- 실제 HTTP 오류 경로(400 → `응답 오류`, 종료 1, 요청 횟수 1, 재시도 없음)가 처음으로 실제 서비스에서 관찰됐다. 401·네트워크 장애는 여전히 모의 테스트로만 확인했다.
+- 원본 API 응답 JSON(commit·pr 호출), clone SHA, stdout·stderr 분리 실행의 종료 코드는 기록되지 않아 **미확인**으로 둔다.
+- 생성된 초안으로 실제 커밋을 만든 기록은 이번에도 없다.
+- 기록된 실제 API 호출: 성공 3회(commit·pr·분리 확인) + 400 오류 1회 이상 + 최소 연결 요청. 정확한 총 호출 수는 기록에서 확정할 수 없다.
+
+## 2026-12-03 재검증 (API 호출 없음)
+
+- macOS, Python 3.9.6, 기준 `be21c49`. `python3 -m unittest discover -s tests -v` → **14개 통과, 0개 실패**. `compileall` 통과. 모든 API 호출은 `urlopen`을 바꾼 **모의**다.
+- 임시 사본에서 API에 닿기 전에 멈추는 6가지(변경 없음, 저장소 밖, 키 없음, temperature 범위 밖, `.env` 경로, HTTP 주소)를 재현했다. 모두 요청 0회이며 결과는 [동료평가 안내서](../docs/peer-review.md#6-오류-처리-및-보안-검증)에 있다. 코디세이 키는 설정하지 않았다.
+- 코디세이 **공식 평가 원문·평가 기준은 여전히 확보하지 못했다(미확인).** 동료평가 안내서의 대조표는 Owner가 2026-11-28 지시서에 옮겨 적은 공식 목표·기능 요구사항 기준이다.
+
 ## 요구사항별 상태
 
 전체 항목의 재대조 결과는 [요구사항 표](requirements.md)에 기록했다. 아래는 핵심 항목 요약이다.
@@ -29,6 +61,8 @@
 | GitHub 반영 | 통과 | 기존 제출 커밋 `268fa7ba0a404e26b34dc9890d123f0631c93721`의 원격 일치 확인; 이번 갱신도 push 후 재확인 |
 | README·Stage 학습자료·실행 기록 | 작성 | 소스 함수·명령과 대조 |
 | 공식 B3-2 원문과 대조 | **미완료** | 통합 지시서와는 대조했으나 별도 공식 평가 원문 미확보 |
+| macOS 실행 | 실제 실행 성공(2026-11-25 Owner) | Python 3.9.6. commit·pr·변경 없음·stdout/stderr 분리 확인 |
+| 실제 HTTP 오류 처리 | 실제 400 관찰(2026-11-25 Owner) | 메시지·요청 횟수 확인. 400의 원인은 미확인 |
 
 ## 오류·보안 검증
 
@@ -40,5 +74,8 @@
 2. 코디세이 공급자에서 `temperature`와 `max_tokens`를 지원하는지 여부. 필요할 때 공식 문서로 확인한다. 이를 검증하려고 유료 요청을 추가하지 않는다.
 3. 안전 모드가 실제 전송 문맥의 모든 민감정보를 가렸는지 여부. 자동 패턴 검사에는 한계가 있으므로 외부 전송 전 diff의 사람 검토가 계속 필요하다.
 4. 실제 AI가 생성한 제목을 Git 커밋에 사용한 기록. 실제 초안은 확인됐지만 적용 커밋은 보고되지 않았다.
+5. 2026-11-25 첫 HTTP 400의 정확한 원인(키 재입력 후 200으로 바뀜).
+6. 2026-11-25 stdout·stderr 분리 실행의 종료 코드, clone SHA, commit·pr 호출의 원본 응답 JSON.
+7. Python 3.10에서의 실행. 실제 실행은 3.14.6(Windows)과 3.9.6(macOS)에서 확인됐다.
 
 통합 지시서의 핵심 실행 경로와 실제 API 정상 응답은 확인됐으며, 별도 공식 평가 원문이 없으므로 **공식 요구사항 전체 완료 판정은 보류**한다.

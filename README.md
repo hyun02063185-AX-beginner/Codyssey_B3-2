@@ -76,3 +76,9 @@ python -m unittest discover -s tests -v
 ```
 
 macOS에서는 `python3`를 사용하세요. [학습 목차](docs/learning/INDEX.md)는 Stage 0부터 순서대로 읽을 수 있습니다. [최종 QA 보고서](reports/QA.md)는 모의 API와 실제 API 검증을 구분합니다. API 요청은 공급자 요금 정책에 따라 비용이 발생할 수 있습니다. 이 프로그램은 가격을 추정하지 않으며 자동 재시도도 하지 않습니다.
+
+## 동료평가·학습 자료
+
+- [동료평가 안내서](docs/peer-review.md): 실행 방법, commit·pr 실제 생성 결과, 연동 구조, 요구사항별 근거, 오류·보안 검증, 평가 질문, 알려진 제한사항
+- [미션 스토리](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M06/story): README 메모 한 줄이 초안이 되기까지의 흐름
+- [개념지도](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M06/story/concepts): Git·Python·AI API 개념 사이의 관계
