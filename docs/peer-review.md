@@ -291,7 +291,7 @@ python3 main.py commit
 python3 main.py pr
 ```
 
-Windows PowerShell의 키 입력과 연습용 복제본·요청 2회 실습 순서는 README [환경변수 설정](../README.md#환경변수api-key-설정-방법)과 [따라 하기](../README.md#따라-하기--readme-한-줄-변경)에 있습니다. URL·모델은 2026-10-20과 2026-11-25에 실제로 성공한 값이며, 이후 바뀔 수 있습니다. 키를 명령 인수로 넘기지 마세요(터미널 기록에 남습니다).
+Windows PowerShell의 키 입력과 연습용 복제본·요청 2회 실습 순서는 README [환경변수 설정](../README.md#환경변수api-key-설정-방법)과 [따라 하기](../README.md#따라-하기--readme-한-줄-변경)에, 연습 폴더 생성과 운영체제별 상세 명령은 [실습 상세 가이드](practice-lab.md)에 있습니다. URL·모델은 2026-10-20과 2026-11-25에 실제로 성공한 값이며, 이후 바뀔 수 있습니다. 키를 명령 인수로 넘기지 마세요(터미널 기록에 남습니다).
 
 ## 3. commit 및 pr 생성 시연
 

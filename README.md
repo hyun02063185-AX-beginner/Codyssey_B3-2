@@ -20,21 +20,15 @@
 
 ### 시작하기
 
-macOS·Linux는 `python3`, Windows PowerShell은 `python`을 씁니다. 실습·평가용으로는 매번 **새 연습 폴더**에 받습니다. 아래 명령은 API 키 없이 실행됩니다(요청 0회).
+macOS·Linux는 `python3`, Windows PowerShell은 `python`을 씁니다. 아래 명령은 API 키 없이 실행됩니다(요청 0회).
 
 ```bash
-cd "$(mktemp -d "$HOME/b32-practice.XXXXXX")" &&
-  git clone https://github.com/hyun02063185-AX-beginner/Codyssey_B3-2.git && cd Codyssey_B3-2 &&
-  python3 main.py --help                     # 사용법과 옵션
+git clone https://github.com/hyun02063185-AX-beginner/Codyssey_B3-2.git
+cd Codyssey_B3-2
+python3 main.py --help        # 사용법과 옵션
 ```
 
-```powershell
-$p = New-Item -ItemType Directory "$HOME\b32-practice.$(Get-Random)"
-if ($p) { Set-Location $p -ErrorAction Stop; git clone https://github.com/hyun02063185-AX-beginner/Codyssey_B3-2.git }
-if ($p -and $LASTEXITCODE -eq 0) { Set-Location Codyssey_B3-2; python main.py --help }
-```
-
-clone이 실패하면 빈 연습 폴더에 머무릅니다. 자동 테스트는 [검증 방법](#실행-결과와-검증-방법)에 있습니다.
+실습·평가용으로는 매번 **새 연습 폴더**에 받습니다. 연습 폴더를 만드는 bash·PowerShell 명령은 [실습 상세 가이드](docs/practice-lab.md#1단계-새-연습-폴더-만들기)에 있습니다. 자동 테스트는 [검증 방법](#실행-결과와-검증-방법)에 있습니다.
 
 ---
 
@@ -67,9 +61,9 @@ $env:CODYSSEY_MODEL = "gpt-5-mini"
 
 ## 따라 하기 — README 한 줄 변경
 
-메모 한 줄이 Git 변경 → Git 문맥 → 요청 JSON → AI 초안 → 검증된 출력이 되는 과정을 따라갑니다. 각 단계는 미션 스토리의 같은 장면과 이어집니다.
+메모 한 줄이 Git 변경 → Git 문맥 → 요청 JSON → AI 초안 → 검증된 출력이 되는 과정을 따라갑니다. 각 단계는 미션 스토리의 같은 장면과 이어집니다. 운영체제별 명령, 연습 폴더 확인 스크립트, 4~6단계의 Python 실험 코드는 [실습 상세 가이드](docs/practice-lab.md)에 있습니다.
 
-> **안전 수칙** ① [시작하기](#시작하기)로 만든 **연습용 복제본**(`b32-practice.…` 폴더)에서만 합니다. 파일을 바꾸는 3·9단계 명령은 그 밖에서는 실행되지 않습니다. ② 커밋·push·PR 등록은 하지 않습니다. ③ 실제 API를 쓰는 것은 7단계 `commit`과 8단계 `pr`을 한 번씩 실행할 때뿐이며, 프로그램이 세는 전송 시도는 **모두 2회**입니다. 사용량과 비용이 생길 수 있고, 실패한 요청도 1회로 셉니다. 나머지 단계는 요청 0회입니다. 동료평가 안내서의 파라미터 비교 시연(4회)은 별도입니다.
+> **안전 수칙** ① **연습용 복제본**(새 연습 폴더에 받은 저장소)에서만 합니다. ② 커밋·push·PR 등록은 하지 않습니다. ③ 실제 API는 7단계 `commit`과 8단계 `pr`에서 한 번씩, **모두 2회**만 씁니다. 사용량과 비용이 생길 수 있고, 실패한 요청도 1회로 셉니다. 나머지 단계는 요청 0회입니다.
 
 **1. 연습용 복제본과 도움말** — [시작하기](#시작하기)의 명령으로 받습니다. 도움말의 `{commit,pr}`은 만들 **초안의 종류**이며, `python3 main.py commit`은 `git commit`을 실행하지 않습니다.
 
@@ -78,30 +72,17 @@ $env:CODYSSEY_MODEL = "gpt-5-mini"
 ```bash
 unset CODYSSEY_API_KEY CODYSSEY_API_URL CODYSSEY_MODEL
 python3 main.py commit; echo "exit=$?"
-# PowerShell: Remove-Item Env:CODYSSEY_* -ErrorAction SilentlyContinue; python main.py commit; "exit=$LASTEXITCODE"
 ```
 
 `변경 사항이 없습니다.`와 `AI API 요청 횟수: 0`, 종료 코드 `0`이 나옵니다(실제 · 2026-11-25). 변경이 없으면 키 확인 전에 끝나며, 설정을 지웠으므로 어떤 경우에도 요청은 0회입니다.
 
-**3. 메모 한 줄 추가와 두 가지 diff** — 첫 명령은 두 셸 공통입니다. 연습용 복제본이 아니면 멈추고, 여러 번 실행해도 메모는 한 번만 붙습니다.
+**3. 메모 한 줄 추가와 두 가지 diff** — 편집기로 `README.md` 맨 끝에 `실습 메모: AI가 작성한 초안은 사람이 검토한다.` 한 줄을 추가하고 저장한 뒤, `git add` 전후의 diff를 비교합니다.
 
 ```bash
-python3 -c "import subprocess as s; r=s.run(['git','rev-parse','--show-toplevel'],capture_output=True,text=True).stdout; assert '/b32-practice.' in r, '연습용 복제본이 아닙니다'; m='실습 메모: AI가 작성한 초안은 사람이 검토한다.'; t=open('README.md',encoding='utf-8').read(); t.rstrip().endswith(m) or open('README.md','a',encoding='utf-8').write('\n'+m+'\n')"
-[[ "$(git rev-parse --show-toplevel)" == */b32-practice.*/Codyssey_B3-2 ]] && {
-  git status --short; git diff; git diff --cached     # add 전
-  git add README.md; echo '--- add 후'
-  git status --short; git diff; git diff --cached
-  git restore --staged README.md                      # 스테이징만 풀고 수정은 남김
-}
-```
-
-```powershell
-if ((git rev-parse --show-toplevel) -like '*/b32-practice.*/Codyssey_B3-2') {
-  git status --short; git diff; git diff --cached
-  git add README.md; '--- add 후'
-  git status --short; git diff; git diff --cached
-  git restore --staged README.md
-}
+git status --short; git diff; git diff --cached     # add 전
+git add README.md
+git status --short; git diff; git diff --cached     # add 후
+git restore --staged README.md                      # 스테이징만 풀고 수정은 남김
 ```
 
 | | add 전 | add 후 |
@@ -112,39 +93,13 @@ if ((git rev-parse --show-toplevel) -like '*/b32-practice.*/Codyssey_B3-2') {
 
 변경이 어느 쪽에 있을지 모르므로 프로그램은 두 diff를 모두 읽습니다.
 
-**4. Python이 Git 결과를 받는 방법** — 저장소 안(`.`)과 밖(`..`)에서 같은 Git 명령을 실행합니다.
+**4. Python이 Git 결과를 받는 방법** — 프로그램은 `subprocess.run()`으로 Git 명령을 실행하고, 종료 코드(`returncode`)로 성공을 판단하며 실패하면 Git의 stderr를 `GitError`로 알립니다. 저장소 안과 밖에서 결과를 비교하는 실험은 [실습 상세 가이드 4단계](docs/practice-lab.md#4단계-python이-git-결과를-받는-방법-subprocess-실험)에 있습니다. [학습 문서 01](docs/learning/01-git-basics-and-diff.md)
 
-```bash
-python3 -c "for d in ('.', '..'): r = __import__('subprocess').run(['git', 'status', '--short'], cwd=d, capture_output=True, text=True); print(d, r.returncode, repr(r.stdout), repr(r.stderr))"
-```
+**5·6. 보낼 Git 문맥과 요청 JSON** — 실제 함수로 만든 문맥과 요청 본문을 **보내지 않고** 출력해 볼 수 있습니다(요청 0회, 키 불필요, [실습 상세 가이드 5·6단계](docs/practice-lab.md#56단계-보낼-git-문맥과-요청-json-보내지-않는-모의-요청)).
 
-`..`(연습 폴더)는 저장소 밖입니다. 안은 `0 ' M README.md\n' ''`, 밖은 `128 '' 'fatal: not a git repository …'`입니다(재현 · 2026-12-11, 요청 0회, 문구는 Git 언어 설정에 따라 다름). `capture_output=True`를 빼면 출력이 터미널로 가고 `r.stdout`은 `None`입니다. 성공은 종료 코드(`returncode`)로 판단하며, 프로그램은 실패 시 Git의 stderr를 `GitError`로 알립니다. [학습 문서 01](docs/learning/01-git-basics-and-diff.md)
-
-**5·6. 보낼 Git 문맥과 요청 JSON** — 실제 함수로 문맥과 요청 본문을 만들고, `urlopen`을 바꿔 **보내지 않고** 출력합니다(요청 0회, 키 불필요).
-
-```bash
-python3 -c "
-import json
-from pathlib import Path
-from ai_gitgen import ai_client
-from ai_gitgen.git_collector import collect_changes
-from ai_gitgen.security import prepare_context
-from ai_gitgen.prompts import COMMIT_SYSTEM
-context = prepare_context(collect_changes(Path.cwd()))
-print(context, '\n--- Git 문맥', len(context), '자 ---')
-def show(req, timeout):
-    print(json.dumps(json.loads(req.data), ensure_ascii=False, indent=2))
-    print('--- 보내지 않고 멈춤 · 헤더:', ', '.join(req.headers))
-    raise SystemExit(0)
-ai_client.request.urlopen = show
-ai_client.AIClient('https://127.0.0.1:9/', 'gpt-5-mini', 'FAKE-KEY').generate(COMMIT_SYSTEM, context)
-"
-```
-
-- Git 문맥은 `Branch` · `Status` · `Changed files` · `Untracked files (names only)` · `Staged diff` · `Unstaged diff` 여섯 칸이며, 메모 줄은 `Unstaged diff`에 있습니다. 2026-11-25 기록은 535자였고, 길이는 README 내용에 따라 달라집니다.
-- Safe Mode가 가리는 경우는 [ON/OFF 비교](#안전-모드safe-mode-고도화-정책-및-onoff-비교)의 가짜 값 예시로 봅니다. 메모 줄은 가릴 값이 없어 통과합니다.
-- 요청 JSON의 `system`에는 작성 규칙, `user`에는 Git 문맥이 들어가고, 키는 `Authorization` 헤더에만 있습니다. `--temperature`·`--max-tokens`는 지정했을 때만 들어갑니다(모의 [`test_ai_client.py`](tests/test_ai_client.py)의 `test_request_shape_and_response`·`test_no_optional_parameters_by_default`).
-- 코드 설명: [학습 문서 02](docs/learning/02-python-ai-api.md) · [05](docs/learning/05-validation-and-security.md), 미션 스토리 장면 3·4·6.
+- Git 문맥은 `Branch` · `Status` · `Changed files` · `Untracked files (names only)` · `Staged diff` · `Unstaged diff` 여섯 칸이며, 메모 줄은 `Unstaged diff`에 있습니다(2026-11-25 기록 535자).
+- 요청 JSON의 `system`에는 작성 규칙, `user`에는 Git 문맥이 들어가고, 키는 `Authorization` 헤더에만 있습니다. `--temperature`·`--max-tokens`는 지정했을 때만 들어갑니다(모의 [`test_ai_client.py`](tests/test_ai_client.py)).
+- Safe Mode가 가리는 경우는 [ON/OFF 비교](#안전-모드safe-mode-고도화-정책-및-onoff-비교), 코드 설명은 [학습 문서 02](docs/learning/02-python-ai-api.md) · [05](docs/learning/05-validation-and-security.md)에 있습니다.
 
 **7. 커밋 메시지 초안 (요청 1회)** — [환경변수](#환경변수api-key-설정-방법)를 설정한 같은 터미널에서 실행합니다. URL은 공급자가 안내한 최종 HTTPS 주소를 그대로 씁니다.
 
@@ -197,25 +152,15 @@ AI API 요청 횟수: 1
 | Why | diff에는 변경 이유가 없음 | AI의 추측. 사람이 확인·수정 |
 | How to Test | 프로그램이 넣은 권장 명령 | 실행하기 전까지 테스트 기록 아님 |
 
-**9. 출력 통로와 종료 코드 확인, 실습 정리 (요청 0회)** — API 설정을 먼저 지워 요청이 나갈 수 없게 하고, 연습용 복제본일 때만 메모를 되돌린 뒤 stdout과 stderr를 나눠 봅니다.
+**9. 실습 정리 (요청 0회)** — API 설정을 먼저 지워 요청이 나갈 수 없게 하고, 연습용 복제본에서 메모를 되돌립니다.
 
 ```bash
 unset CODYSSEY_API_KEY CODYSSEY_API_URL CODYSSEY_MODEL
-[[ "$(git rev-parse --show-toplevel)" == */b32-practice.*/Codyssey_B3-2 ]] && git restore README.md
-git status --short                                  # 출력 없음 = 깨끗함
-python3 main.py commit > ../out.txt 2> ../err.txt; echo "exit=$?"
-cat ../out.txt ../err.txt                           # 변경 사항이 없습니다. / AI API 요청 횟수: 0
+git restore README.md         # 연습용 복제본에서만: 메모 되돌리기
+git status --short            # 출력 없음 = 깨끗함
 ```
 
-```powershell
-Remove-Item Env:CODYSSEY_* -ErrorAction SilentlyContinue
-if ((git rev-parse --show-toplevel) -like '*/b32-practice.*/Codyssey_B3-2') { git restore README.md }
-git status --short
-cmd /c "python -X utf8 main.py commit > ..\out.txt 2> ..\err.txt"; "exit=$LASTEXITCODE"
-Get-Content -Encoding UTF8 ..\out.txt, ..\err.txt
-```
-
-초안과 `변경 사항이 없습니다.`는 stdout, 요청 횟수와 오류는 stderr입니다(재현 · 2026-12-11, Bash·PS 5.1·7). 설정을 먼저 지웠으므로 변경이 남아 있어도 요청은 0회입니다. 출력 파일은 저장소 밖(`..`, 1단계에서 만든 연습 폴더)에 둡니다. 안에 두면 그 이름이 Git 문맥에 들어갑니다. PS 5.1의 `2>`는 한글 stderr를 깨뜨려 `cmd /c`로 나눕니다. 끝나면 터미널을 닫고, 보관할 파일이 없으면 연습 폴더를 지웁니다.
+초안과 `변경 사항이 없습니다.`는 stdout, 요청 횟수와 오류는 stderr로 나갑니다(재현 · 2026-12-11). 두 출력을 파일로 나눠 확인하는 bash·PowerShell 명령은 [실습 상세 가이드 9단계](docs/practice-lab.md#9단계-출력-통로와-종료-코드-확인-실습-정리)에 있습니다. 끝나면 터미널을 닫고, 보관할 파일이 없으면 연습 폴더를 지웁니다.
 
 ---
 
@@ -277,7 +222,14 @@ AI API 요청 횟수: 1
 
 - **종료 코드**: 정상과 변경 없음은 0, 프로그램이 처리한 오류는 1, 인수 형식 오류는 2(`argparse`, 재현 · 2026-12-10)입니다.
 - **출력 통로**: 초안은 stdout, 요청 횟수와 오류는 stderr입니다(따라 하기 9단계).
-- **자동 테스트**: `python3 -m unittest discover -s tests -v`와 `python3 -m compileall -q main.py ai_gitgen tests`. 2026-10-20 Windows와 2026-12-03 macOS 3.9.6에서 **14개 통과, 실패 0개**와 컴파일 검사를 확인했고, 2026-12-10 macOS 3.12.13에서 같은 14개 테스트가 통과했습니다(작성자 실행, 별도 로그 없음). 모두 모의 API이며 실제 호출은 0회입니다.
+- **자동 테스트**: 모의 API 테스트 14개와 컴파일 검사입니다. 실제 API 호출은 0회입니다.
+
+```bash
+python3 -m unittest discover -s tests -v
+python3 -m compileall -q main.py ai_gitgen tests
+```
+
+- Windows(2026-10-20)와 macOS 3.9.6(2026-12-03)·3.12.13(2026-12-10)에서 **14개 통과, 실패 0개**를 확인했습니다. 실행 환경별 기록과 파일별 테스트는 [실습 상세 가이드](docs/practice-lab.md#자동-테스트-실행-기록과-파일별-테스트)에 있습니다.
 - 401·네트워크 실패는 모의 검증이며, HTTP 400 뒤 키를 다시 입력해 성공한 인과관계는 미확인입니다. 자세한 결과는 [동료평가 안내서 §6](docs/peer-review.md#6-오류-처리-및-보안-검증)과 [QA 보고서](reports/QA.md)에 있습니다.
 
 ---
@@ -289,7 +241,7 @@ Codyssey_B3-2/
 ├── main.py                 # CLI 진입점 (파일별 역할은 아래 설계 표)
 ├── ai_gitgen/             # git_collector · security · prompts · ai_client · validators
 ├── tests/                 # 모의 API 테스트 14개
-├── docs/                  # peer-review.md(동료평가 안내서), learning/(단계별 학습자료)
+├── docs/                  # peer-review.md(동료평가 안내서), practice-lab.md(실습 상세), learning/(학습자료)
 └── reports/               # 요구사항 대조, QA, 개발 단계 기록
 ```
 
@@ -315,24 +267,26 @@ flowchart TD
 
 ### 1. 관심사의 분리: 파일마다 한 가지 일
 
-| 파일 | 맡은 일 | 다루지 않는 것 | 검증하는 테스트 |
+| 파일 | 입력 정보 | 주요 기능 및 활용 기술 | 처리 결과 및 전달 |
 | --- | --- | --- | --- |
-| `git_collector.py` | Git 실행, `GitChanges` 반환 | AI, 프롬프트, 마스킹 | `test_git_collector` (실제 임시 저장소) |
-| `security.py` | 문맥 조립, 위험 경로 차단, 마스킹, 길이 제한 | Git 실행, 네트워크 | `test_drafts`의 안전 모드 테스트 |
-| `prompts.py` | commit·pr 작성 규칙 | 실행 로직 | (상수만 정의) |
-| `ai_client.py` | 문자열 두 개(system, user)를 보내고 응답 글 추출 | Git, 출력 형식 | `test_ai_client` (모의 `urlopen`) |
-| `validators.py` | 길이·구조 검사, PR How to Test 교체 | 네트워크, Git | `test_drafts` |
-| `main.py` | 단계 연결, 출력과 종료 코드 결정 | 각 단계의 세부 규칙 | `test_cli` (모의 API 통합) |
+| `main.py` | 사용자 명령(`commit`·`pr`)과 옵션, 환경변수 `CODYSSEY_API_URL`·`CODYSSEY_MODEL`·`CODYSSEY_API_KEY` | `argparse`로 인수 해석. 아래 모듈을 순서대로 호출하고 각 결과를 다음 모듈에 넘김. 네 예외(`GitError`·`SecurityError`·`APIError`·`DraftError`)를 한 곳에서 처리 | 초안은 stdout, 오류와 `AI API 요청 횟수: N`은 stderr에 출력. 종료 코드 0(정상·변경 없음)·1(처리한 오류) |
+| `git_collector.py` | 저장소 경로(`main.py`가 넘긴 현재 폴더) | `subprocess.run()`(셸 미사용)으로 `git rev-parse`·`branch`·`status`·`diff`·`diff --cached` 실행, 실패하면 `GitError` | 브랜치·상태·변경 파일·미추적 파일 이름·두 diff를 담은 `GitChanges` → `main.py` |
+| `security.py` | `GitChanges`, 안전 모드 여부(`--unsafe`가 없으면 ON) | 여섯 칸 문맥 조립, `re` 정규식으로 위험 경로 검사(중단)와 민감값 마스킹, 16,000자 길이 검사, 실패하면 `SecurityError` | 전송할 문맥 문자열(user 메시지) → `main.py` |
+| `prompts.py` | 없음(실행 로직 없음) | commit·pr 작성 규칙을 문자열 상수 `COMMIT_SYSTEM`·`PR_SYSTEM`으로 정의 | system 메시지. `main.py`가 명령에 따라 하나를 골라 `ai_client.py`에 넘김 |
+| `ai_client.py` | system·user 메시지, API URL·모델·키, 선택 파라미터(`temperature`·`max_tokens`) | 설정 검사, `json`으로 요청 본문 구성, `urllib`로 HTTPS POST(Bearer 인증, timeout 30초), 오류를 `APIError`로 변환, 전송 시도 횟수 집계 | 응답의 `choices[0].message.content` 텍스트(AI 초안) → `main.py` |
+| `validators.py` | AI 초안 문자열 | 문자열 처리와 `re` 정규식으로 commit·pr 형식 검증(제목 길이, PR 섹션·불릿, 테스트 수행 주장 거부), PR How to Test를 권장 명령으로 교체, 실패하면 `DraftError` | 검증된 초안 문자열 → `main.py`가 출력 |
+
+모듈끼리는 서로를 호출하지 않습니다. `main.py`가 실행 순서와 중단 여부를 정하고 앞 모듈의 결과를 다음 모듈에 넘깁니다(`security.py`는 `GitChanges` 형식만 가져올 뿐 Git을 실행하지 않습니다).
 
 ### 2. Git 변경 수집과 AI API 통신의 분리
 
-- **구조:** `collect_changes()`는 AI를 모르고, `AIClient.generate(system, user)`는 Git을 모릅니다. 둘 사이에 `security.prepare_context()`가 있습니다.
+- **구조:** 수집(`git_collector.py`)과 통신(`ai_client.py`)은 서로를 모르며, `main.py`가 `security.prepare_context()`를 거쳐 둘을 연결합니다.
 - **구조상 장점:** 변경이 없으면 `AIClient`를 만들기 전에 끝나 요청이 0회입니다. 전송 전 검사를 둘 자리가 한 곳으로 정해지고, 두 부분을 따로 테스트하므로 키와 네트워크 없이 14개 테스트를 실행합니다. 공급자의 요청 형식이 바뀌면 `ai_client.py`만 고칩니다.
 - **기록된 의도:** `security.py` 독스트링 "Minimize and screen Git context before sending it to an external API".
 
 ### 3. 프롬프트 설계와 출력 검증의 분리
 
-- **구조:** `prompts.py`는 요청할 규칙을, `validators.py`는 받은 결과의 검사를 맡습니다. 같은 규칙(커밋 제목 72자, PR 제목 80자, Why/What/How to Test 섹션과 불릿)이 양쪽에 있습니다.
+- **구조:** 같은 규칙(커밋 제목 72자, PR 제목 80자, Why/What/How to Test 섹션과 불릿)이 `prompts.py`에는 요청으로, `validators.py`에는 검사로 있습니다.
 - **구조상 장점:** 프롬프트의 규칙은 요청일 뿐 지켜진다는 보장이 없으므로 Python이 독립적으로 다시 검사합니다. 프롬프트 문구를 다듬어도 검사 기준은 유지되고, 검사 코드는 네트워크 없이 테스트합니다.
 - **기록된 의도:** `validators.py` 독스트링 "Reject malformed drafts and normalize test instructions".
 
@@ -353,7 +307,7 @@ flowchart TD
 
 메시지 원문은 [실행 결과와 검증 방법](#실행-결과와-검증-방법)에 있습니다.
 
-- **구조:** 네 예외를 `main.py` 한 곳에서 처리해 stderr에 `오류: …`를 쓰고 종료 코드 1을 반환합니다. 인수 해석 뒤에는 `finally`가 결과와 관계없이 `AI API 요청 횟수: N`을 stderr에 씁니다. `--help`와 인수 형식 오류는 그 전에 `argparse`가 처리하므로 이 줄이 없습니다.
+- **구조:** 위 네 예외는 stderr에 `오류: …`를 쓰고 종료 코드 1로 끝납니다. 인수 해석 뒤에는 `finally`가 결과와 관계없이 `AI API 요청 횟수: N`을 stderr에 씁니다. `--help`와 인수 형식 오류는 그 전에 `argparse`가 처리하므로 이 줄이 없습니다.
 - **구조상 장점:** 메시지가 실패한 단계를 알려 고칠 곳(키, 네트워크, 변경 파일)이 바로 보입니다. 종료 코드만으로 스크립트가 성공을 판단하고, 요청 횟수로 전송 시도 여부를 압니다. 이 수는 전송 시도 횟수이며 과금 기록이 아닙니다.
 
 ### 6. 자동 재생성 대신 형식 검증과 PR How to Test 후처리를 택한 이유
@@ -496,6 +450,7 @@ flowchart TD
 **자료**
 
 - [동료평가 안내서](docs/peer-review.md): 문항별 시연, 요구사항별 근거, 예외와 제한사항
+- [실습 상세 가이드](docs/practice-lab.md): 따라 하기의 운영체제별 명령, 확인 스크립트, Python 실험 코드
 - [QA 보고서](reports/QA.md) · [요구사항 대조](reports/requirements.md) · [단계별 학습 목차](docs/learning/INDEX.md)
 - [미션 스토리][story] · [개념지도][concepts] · [교육장 Mac 실습 기록 1][ev1] · [실습 기록 2][ev2]
 
