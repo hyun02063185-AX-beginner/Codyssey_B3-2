@@ -1,12 +1,21 @@
 # B3-2 실습 상세 가이드 — README 한 줄 변경
 
-[README](../README.md)의 [따라 하기 — README 한 줄 변경](../README.md#따라-하기--readme-한-줄-변경)을 운영체제별 명령, 안전 확인 스크립트, Python 실험 코드까지 포함해 그대로 재현하는 문서입니다. 단계 번호는 README와 같습니다. README에는 대표 명령만 남기고, 상세 명령과 재현 기록은 이 문서에 보존합니다.
+[README](../README.md)의 [실습: README 한 줄 변경](../README.md#실습-readme-한-줄-변경)을 운영체제별 명령, 안전 확인 스크립트, Python 실험 코드까지 포함해 그대로 재현하는 문서입니다. README에는 대표 명령 5단계만 남기고, 상세 명령과 재현 기록은 이 문서의 1~9단계에 보존합니다.
 
-macOS·Linux는 `python3`, Windows PowerShell은 `python`을 씁니다. 기록 표기는 README와 같습니다(**실제** = 실제 API 실행, **재현** = 키 없이 다시 실행, **모의** = 자동 테스트의 가짜 응답).
+| README 실습 | 이 문서 |
+| --- | --- |
+| 1. 연습용 Git 저장소 준비 | [1단계](#1단계-새-연습-폴더-만들기) 새 연습 폴더, [2단계](#2단계-변경-없는-상태-powershell) 변경 없는 상태 |
+| 2. README 한 줄 변경 | [3단계](#3단계-메모-추가와-두-가지-diff-자동-확인-스크립트) 자동 추가 스크립트 |
+| 3. Git 변경사항 확인 | 3단계 두 가지 diff, [4단계](#4단계-python이-git-결과를-받는-방법-subprocess-실험) subprocess, [5·6단계](#56단계-보낼-git-문맥과-요청-json-보내지-않는-모의-요청) Git 문맥·요청 JSON |
+| 4. 커밋 메시지 초안 생성 | 7단계 (명령과 실제 출력은 README) |
+| 5. PR 초안 생성 및 검토 | 8단계 (명령, 실제 출력, 비교 표는 README) |
+| 실습 정리 | [9단계](#9단계-출력-통로와-종료-코드-확인-실습-정리) 출력 통로와 종료 코드 |
+
+macOS·Linux는 `python3`, Windows PowerShell은 `python`을 씁니다. 기록 표기: **실제** = 실제 API 실행, **재현** = 키 없이 다시 실행, **모의** = 자동 테스트의 가짜 응답.
 
 ## 안전 수칙
 
-① 아래 [새 연습 폴더](#1단계-새-연습-폴더-만들기)로 만든 **연습용 복제본**(`b32-practice.…` 폴더)에서만 합니다. 파일을 바꾸는 3·9단계 명령은 그 밖에서는 실행되지 않습니다. ② 커밋·push·PR 등록은 하지 않습니다. ③ 실제 API를 쓰는 것은 7단계 `commit`과 8단계 `pr`을 한 번씩 실행할 때뿐이며, 프로그램이 세는 전송 시도는 **모두 2회**입니다. 사용량과 비용이 생길 수 있고, 실패한 요청도 1회로 셉니다. 나머지 단계는 요청 0회입니다. 동료평가 안내서의 파라미터 비교 시연(4회)은 별도입니다.
+① 아래 [새 연습 폴더](#1단계-새-연습-폴더-만들기)로 만든 **연습용 복제본**(`b32-practice.…` 폴더)에서만 합니다. 파일을 바꾸는 3·9단계 명령은 그 밖에서는 실행되지 않습니다. ② 커밋·push·PR 등록은 하지 않습니다. ③ 실제 API를 쓰는 것은 7단계 `commit`과 8단계 `pr`(README 실습 4·5단계)을 한 번씩 실행할 때뿐이며, 프로그램이 세는 전송 시도는 **모두 2회**입니다. 사용량과 비용이 생길 수 있고, 실패한 요청도 1회로 셉니다. 나머지 단계는 요청 0회입니다. 동료평가 안내서의 파라미터 비교 시연(4회)은 별도입니다.
 
 API 키 설정은 README [환경변수 설정](../README.md#환경변수api-key-설정-방법)의 숨김 입력 방법을 씁니다.
 
@@ -30,7 +39,7 @@ clone이 실패하면 빈 연습 폴더에 머무릅니다.
 
 ## 2단계: 변경 없는 상태 (PowerShell)
 
-README의 bash 명령과 같은 확인을 PowerShell에서 합니다.
+README 실습 1단계의 bash 명령과 같은 확인을 PowerShell에서 합니다.
 
 ```powershell
 Remove-Item Env:CODYSSEY_* -ErrorAction SilentlyContinue; python main.py commit; "exit=$LASTEXITCODE"
@@ -59,7 +68,7 @@ if ((git rev-parse --show-toplevel) -like '*/b32-practice.*/Codyssey_B3-2') {
 }
 ```
 
-예상 결과는 README 3단계의 add 전·후 표와 같습니다.
+예상 결과는 README 실습 3단계의 add 전·후 표와 같습니다.
 
 ## 4단계: Python이 Git 결과를 받는 방법 (subprocess 실험)
 
@@ -139,4 +148,4 @@ python3 -m compileall -q main.py ai_gitgen tests
 | `validators.py` | `test_drafts` |
 | `main.py` | `test_cli` (모의 API 통합) |
 
-예외 상황의 출력 원문은 README [실행 결과와 검증 방법](../README.md#실행-결과와-검증-방법), 문항별 재현 방법은 [동료평가 안내서 §6](peer-review.md#6-오류-처리-및-보안-검증)에 있습니다.
+예외 상황의 출력 원문은 README [예외 상황 출력 예시](../README.md#3-예외-상황-출력-예시), 문항별 재현 방법은 [동료평가 안내서 §6](peer-review.md#6-오류-처리-및-보안-검증)에 있습니다.
